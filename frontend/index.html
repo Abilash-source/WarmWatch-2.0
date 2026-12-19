@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarmWatch | Caregiver Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>❄ WarmWatch</h2>
+
+        <nav>
+            <a class="active" href="#">Dashboard</a>
+            <a href="#">People</a>
+            <a href="#">Check-ins</a>
+            <a href="#">Alerts</a>
+            <a href="#">Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            Winter Wellness System
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Caregiver Dashboard</h1>
+                <p>Winter wellness monitoring and safety overview</p>
+            </div>
+            <div class="profile">Caregiver</div>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome back!</h2>
+            <p>Monitor your loved ones and stay informed about their wellbeing.</p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Registered People</span>
+                <h2 id="totalPeople">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Successful Check-ins</span>
+                <h2 id="completedCheckins">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Missed Check-ins</span>
+                <h2 id="missedCheckins">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Active Alerts</span>
+                <h2 id="activeAlerts">0</h2>
+            </div>
+
+        </section>
+
+        <section class="section">
+            <h2>Registered Elderly People</h2>
+
+            <div id="peopleContainer" class="people-grid">
+                <!-- Profiles will be generated using JavaScript -->
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Recent Alerts</h2>
+
+            <div id="alertsContainer" class="alerts-container">
+                <!-- Alerts will be generated using JavaScript -->
+            </div>
+        </section>
+
+        <footer>
+            WarmWatch © 2026 | Context-Aware Winter Wellness
+        </footer>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+{
+    "people": [
+        {
+            "person_id": "P001",
+            "name": "Ravi Kumar",
+            "age": 75,
+            "location": "Coimbatore",
+            "scheduled_times": [
+                "08:00",
+                "13:00",
+                "19:00"
+            ],
+            "latitude": 11.0168,
+            "longitude": 76.9558
+        },
+        {
+            "person_id": "P002",
+            "name": "Lakshmi",
+            "age": 72,
+            "location": "Ooty",
+            "latitude": 11.4102,
+            "longitude": 76.695
+        }
+    ],
+    "checkins": [
+        {
+            "person_id": "P001",
+            "status": "completed",
+            "timestamp": "2026-12-19T09:50:51.001249+00:00",
+            "analysis": null,
+            "scheduled_slot": null
+        },
+        {
+            "person_id": "P002",
+            "status": "missed",
+            "timestamp": "2026-12-19T09:50:51.005027+00:00",
+            "analysis": {
+                "attention": {
+                    "priority": "High",
+                    "reason": "Scheduled check-in was missed"
+                }
+            },
+            "scheduled_slot": null
+        },
+        {
+            "person_id": "P001",
+            "status": "missed",
+            "timestamp": "2026-12-19T09:58:08.162088+00:00",
+            "analysis": {
+                "person_id": "P001",
+                "person_name": "Ravi Kumar",
+                "weather": {
+                    "temperature": 28.4,
+                    "humidity": 44,
+                    "weather": "Cloudy",
+                    "time": "2026-12-19T15:15"
+                },
+                "environmental_risk": {
+                    "score": 0,
+                    "level": "Normal",
+                    "reasons": []
+                },
+                "checkin_status": "missed",
+                "attention": {
+                    "priority": "High",
+                    "reason": "Scheduled check-in was missed"
+                }
+            },
+            "scheduled_slot": "2026-12-19 08:00"
+        },
+        {
+            "person_id": "P001",
+            "status": "missed",
+            "timestamp": "2026-12-19T09:58:09.242798+00:00",
+            "analysis": {
+                "person_id": "P001",
+                "person_name": "Ravi Kumar",
+                "weather": {
+                    "temperature": 28.4,
+                    "humidity": 44,
+                    "weather": "Cloudy",
+                    "time": "2026-12-19T15:15"
+                },
+                "environmental_risk": {
+                    "score": 0,
+                    "level": "Normal",
+                    "reasons": []
+                },
+                "checkin_status": "missed",
+                "attention": {
+                    "priority": "High",
+                    "reason": "Scheduled check-in was missed"
+                }
+            },
+            "scheduled_slot": "2026-12-19 13:00"
+        },
+        {
+            "person_id": "P001",
+            "status": "completed",
+            "timestamp": "2026-12-19T09:59:59.377540+00:00",
+            "analysis": {
+                "person_id": "P001",
+                "person_name": "Ravi Kumar",
+                "weather": {
+                    "temperature": 28.4,
+                    "humidity": 44,
+                    "weather": "Cloudy",
+                    "time": "2026-12-19T15:15"
+                },
+                "environmental_risk": {
+                    "score": 0,
+                    "level": "Normal",
+                    "reasons": []
+                },
+                "checkin_status": "completed",
+                "attention": {
+                    "priority": "Normal",
+                    "reason": "Check-in completed; review environmental conditions"
+                }
+            },
+            "scheduled_slot": null
+        }
+    ],
+    "alerts": [
+        {
+            "alert_id": "ALERT-0001",
+            "person_id": "P002",
+            "priority": "High",
+            "reason": "Scheduled check-in was missed",
+            "timestamp": "2026-12-19T09:50:51.005027+00:00",
+            "status": "Active",
+            "acknowledged_at": null,
+            "resolved_at": null
+        },
+        {
+            "alert_id": "ALERT-0002",
+            "person_id": "P001",
+            "priority": "High",
+            "reason": "Scheduled check-in was missed",
+            "timestamp": "2026-12-19T09:58:08.162088+00:00",
+            "status": "Resolved",
+            "acknowledged_at": null,
+            "resolved_at": "2026-12-19T09:58:08.162088+00:00"
+        }
+    ]
+}
