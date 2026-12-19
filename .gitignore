@@ -18,3 +18,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+# AWS Lambda deployment files
+lambda_package/
+warmwatch_lambda.zip
+
+# Local backup files
+backend/*_backup.py

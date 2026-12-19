@@ -7,18 +7,116 @@ from risk_engine import (
     calculate_environmental_risk,
     calculate_attention_priority
 )
-import storage
+import storage_dynamodb as storage
+
+
+def response(status_code, data):
+    return {
+        "statusCode": status_code,
+        "headers": {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "Content-Type",
+            "Access-Control-Allow-Methods": "GET,POST,OPTIONS"
+        },
+        "body": json.dumps(data, default=str)
+    }
 
 
 def lambda_handler(event, context):
     try:
-        body = event.get("body")
+        # Identify API Gateway request
+        request_context = event.get("requestContext", {})
+        http_context = request_context.get("http", {})
 
-        if isinstance(body, str):
-            body = json.loads(body)
-        elif body is None:
+        method = (
+            http_context.get("method")
+            or event.get("httpMethod")
+        )
+
+        path = (
+            event.get("rawPath")
+            or event.get("path")
+            or ""
+        )
+
+        # Remove API Gateway stage prefix
+        stage = request_context.get("stage")
+
+        if stage and stage != "$default":
+            stage_prefix = f"/{stage}"
+
+            if path == stage_prefix:
+                path = "/"
+            elif path.startswith(stage_prefix + "/"):
+                path = path[len(stage_prefix):]
+
+        # Handle browser preflight requests
+        if method == "OPTIONS":
+            return response(204, {})
+
+        # GET endpoints
+        if method == "GET":
+
+            if path == "/health":
+                return response(200, {"status": "healthy"})
+
+            if path == "/data":
+                return response(200, storage.get_all_data())
+
+            return response(404, {"error": "Endpoint not found"})
+
+        # Parse request body
+        raw_body = event.get("body")
+
+        if isinstance(raw_body, str):
+            body = json.loads(raw_body) if raw_body else {}
+
+        elif isinstance(raw_body, dict):
+            body = raw_body
+
+        else:
             body = event
 
+        # POST: update alert status
+        if method == "POST" and path == "/alert-status":
+
+            alert_id = body.get("alert_id")
+            status = body.get("status")
+
+            if not alert_id or not status:
+                raise ValueError(
+                    "alert_id and status are required"
+                )
+
+            updated = storage.update_alert_status(
+                alert_id,
+                status
+            )
+
+            return response(200, {
+                "message": "Alert status updated",
+                "result": updated
+            })
+
+        # POST: determine whether to save a check-in
+        if method == "POST" and path == "/analyze":
+            body["record_checkin"] = False
+
+        elif method == "POST" and path == "/checkin":
+            body["record_checkin"] = True
+
+        elif method and method != "POST":
+            return response(404, {"error": "Endpoint not found"})
+
+        elif method == "POST" and path not in [
+            "/analyze",
+            "/checkin",
+            "/alert-status"
+        ]:
+            return response(404, {"error": "Endpoint not found"})
+
+        # Validate person details
         person_name = body.get("person_name")
 
         if not person_name:
@@ -35,11 +133,13 @@ def lambda_handler(event, context):
             raise ValueError("Invalid longitude")
 
         if checkin_status not in [
-            "completed", "missed", "pending", "help"
+            "completed",
+            "missed",
+            "pending",
+            "help"
         ]:
             raise ValueError("Invalid check-in status")
 
-        # Use a supplied ID or generate a stable demo ID
         person_id = body.get("person_id")
 
         if not person_id:
@@ -49,7 +149,7 @@ def lambda_handler(event, context):
                 person_name.lower()
             )
 
-        # Register the person if not already stored
+        # Register person if not already stored
         existing_data = storage.get_all_data()
 
         person_exists = any(
@@ -67,7 +167,7 @@ def lambda_handler(event, context):
                 "longitude": longitude
             })
 
-        # Retrieve live weather
+        # Get current weather
         weather_data = get_current_weather(
             latitude,
             longitude
@@ -86,7 +186,6 @@ def lambda_handler(event, context):
             checkin_status
         )
 
-        # Prepare result
         result = {
             "person_id": person_id,
             "person_name": person_name,
@@ -96,7 +195,7 @@ def lambda_handler(event, context):
             "attention": priority
         }
 
-                # Save only when this is an actual check-in
+        # Save only actual check-ins
         should_record = body.get("record_checkin", True)
 
         if should_record:
@@ -107,14 +206,7 @@ def lambda_handler(event, context):
                 body.get("scheduled_slot")
             )
 
-        # Successful response
-        return {
-            "statusCode": 200,
-            "headers": {
-                "Content-Type": "application/json"
-            },
-            "body": json.dumps(result)
-        }
+        return response(200, result)
 
     except (
         KeyError,
@@ -122,19 +214,10 @@ def lambda_handler(event, context):
         TypeError,
         json.JSONDecodeError
     ) as error:
-        return {
-            "statusCode": 400,
-            "headers": {
-                "Content-Type": "application/json"
-            },
-            "body": json.dumps({"error": str(error)})
-        }
+        return response(400, {"error": str(error)})
 
     except RuntimeError as error:
-        return {
-            "statusCode": 503,
-            "headers": {
-                "Content-Type": "application/json"
-            },
-            "body": json.dumps({"error": str(error)})
-        }
+        return response(503, {"error": str(error)})
+
+    except Exception as error:
+        return response(500, {"error": str(error)})

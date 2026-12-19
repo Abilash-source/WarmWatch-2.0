@@ -1,6 +1,5 @@
 
-const API_BASE = "http://127.0.0.1:8000";
-
+const API_BASE = "https://3ess3jka91.execute-api.ap-south-1.amazonaws.com/prod";
 let people = [];
 let results = {};
 
