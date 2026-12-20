@@ -64,7 +64,7 @@ function renderDashboard() {
 
         const analysis = latestCheckin?.analysis;
 
-        return `
+        return ` 
             <div class="person-card">
 
                 <h3>${person.name}</h3>
@@ -72,6 +72,11 @@ function renderDashboard() {
                 <p>Age: ${person.age ?? "Not provided"}</p>
 
                 <p>Location: ${person.location ?? "Not provided"}</p>
+                <p>House Address: ${person.address ?? "Not available"}</p>
+
+                <p>Registered by: ${person.registered_by ?? "Not available"}</p>
+
+                <p>Relationship: ${person.registrant_role ?? "Not available"}</p>
 
                 <p>
                     Latest check-in:
@@ -157,6 +162,9 @@ function renderDashboard() {
         `;
 
     }).join("");
+
+        // Render check-in history
+    renderCheckinHistory();
 
 
     // Analyze Again event listener
@@ -268,6 +276,7 @@ function getLatestStatus(personId) {
 
 
 // NEW: Record actual check-in
+
 async function recordCheckin(personId, status) {
 
     const person = people.find(
@@ -275,6 +284,15 @@ async function recordCheckin(personId, status) {
     );
 
     if (!person) return;
+
+    const confirmedBy = prompt(
+        "Enter the name of the person confirming this check-in:"
+    );
+
+    if (!confirmedBy || !confirmedBy.trim()) {
+        alert("Confirmation person's name is required.");
+        return;
+    }
 
     try {
 
@@ -294,7 +312,10 @@ async function recordCheckin(personId, status) {
                 location: person.location,
                 latitude: person.latitude,
                 longitude: person.longitude,
-                checkin_status: status
+                checkin_status: status,
+
+                checkin_method: "Volunteer-assisted",
+                confirmed_by: confirmedBy.trim()
 
             })
 
@@ -316,6 +337,7 @@ async function recordCheckin(personId, status) {
 
     }
 }
+
 
 
 // Update dashboard statistics
@@ -385,7 +407,7 @@ function renderAlerts() {
             }
 
             return `
-                <div class="alert-item urgent">
+               <div class="alert-item ${priorityClass(alert.priority)}">    
 
                     <strong>
                         ${person?.name ?? alert.person_id}
@@ -461,8 +483,189 @@ async function updateAlertStatus(alertId, status) {
 
     }
 }
+// Register an elderly person
+const registrationForm = document.getElementById("registrationForm");
 
+if (registrationForm) {
+
+    registrationForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const message = document.getElementById("registrationMessage");
+        const button = document.getElementById("registerButton");
+
+        const person = {
+            name: document.getElementById("personName").value.trim(),
+            age: document.getElementById("personAge").value,
+            location: document.getElementById("personLocation").value.trim(),
+            phone: document.getElementById("personPhone").value.trim(),
+            latitude: document.getElementById("personLatitude").value,
+            longitude: document.getElementById("personLongitude").value,
+            address: document.getElementById("personAddress").value.trim(),
+
+            registrant_name: document.getElementById("registrantName").value.trim(),
+            registrant_role: document.getElementById("registrantRole").value,
+            registrant_phone: document.getElementById("registrantPhone").value.trim(),
+
+            consent_confirmed: document.getElementById("registrationConsent").checked
+        };
+
+        button.disabled = true;
+        button.textContent = "Registering...";
+        message.textContent = "Saving registration...";
+
+        try {
+
+            const response = await fetch(`${API_BASE}/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(person)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Registration failed");
+            }
+
+            message.textContent =
+                `Successfully registered! Person ID: ${result.person.person_id}`;
+
+            message.style.color = "green";
+
+            registrationForm.reset();
+
+            await loadDashboard();
+
+        } catch (error) {
+
+            console.error("Registration error:", error);
+
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Register Person";
+
+        }
+
+    });
+
+}
 
 
 // Initial dashboard loading
 loadDashboard();
+
+
+// Find address using latitude and longitude
+document.getElementById("findAddressButton")
+    .addEventListener("click", async () => {
+
+        const latitude = document.getElementById("personLatitude").value;
+        const longitude = document.getElementById("personLongitude").value;
+
+        const addressField = document.getElementById("personAddress");
+        const button = document.getElementById("findAddressButton");
+
+        if (!latitude || !longitude) {
+            alert("Please enter latitude and longitude.");
+            return;
+        }
+
+        if (
+            Number(latitude) < -90 || Number(latitude) > 90 ||
+            Number(longitude) < -180 || Number(longitude) > 180
+        ) {
+            alert("Please enter valid coordinates.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Finding address...";
+
+        try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`;
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Address lookup failed.");
+            }
+
+            const data = await response.json();
+
+            if (!data.display_name) {
+                throw new Error("No address found for these coordinates.");
+            }
+
+            addressField.value = data.display_name;
+
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Find Address";
+        }
+    });
+
+
+
+// Render check-in history
+function renderCheckinHistory() {
+
+    const container = document.getElementById(
+        "checkinHistoryContainer"
+    );
+
+    if (!container) return;
+
+    const checkins = [...savedData.checkins].reverse();
+
+    if (checkins.length === 0) {
+        container.innerHTML = "<p>No check-in history available.</p>";
+        return;
+    }
+
+    container.innerHTML = checkins.map(checkin => {
+
+        const person = people.find(
+            item => item.person_id === checkin.person_id
+        );
+
+        const date = checkin.timestamp
+            ? new Date(checkin.timestamp).toLocaleString("en-IN")
+            : "Not available";
+
+        return `
+            <div class="person-card">
+
+                <h3>${person?.name ?? checkin.person_id}</h3>
+
+                <p><strong>Status:</strong>
+                    ${checkin.status}
+                </p>
+
+                <p><strong>Method:</strong>
+                    ${checkin.checkin_method ?? "Older record"}
+                </p>
+
+                <p><strong>Confirmed by:</strong>
+                    ${checkin.confirmed_by || "Not recorded"}
+                </p>
+
+                <p><strong>Date and time:</strong>
+                    ${date}
+                </p>
+
+            </div>
+        `;
+
+    }).join("");
+}
+

@@ -4,42 +4,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WarmWatch | Caregiver Dashboard</title>
+
+    <title>WarmWatch | Community Wellness Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+    <!-- Sidebar Navigation -->
     <aside class="sidebar">
         <h2>❄ WarmWatch</h2>
 
         <nav>
-            <a class="active" href="#">Dashboard</a>
-            <a href="#">People</a>
-            <a href="#">Check-ins</a>
-            <a href="#">Alerts</a>
-            <a href="#">Settings</a>
+            <a class="active" href="#dashboard">Dashboard</a>
+            <a href="#registration">Register Person</a>
+            <a href="#people">People</a>
+            <a href="#alerts">Alerts</a>
         </nav>
 
         <div class="sidebar-footer">
-            Winter Wellness System
+            Community Winter Wellness
         </div>
     </aside>
 
-    <main class="main-content">
 
+    <!-- Main Dashboard -->
+    <main class="main-content" id="dashboard">
+
+        <!-- Dashboard Header -->
         <header class="topbar">
             <div>
-                <h1>Caregiver Dashboard</h1>
-                <p>Winter wellness monitoring and safety overview</p>
+                <h1>Community Wellness Dashboard</h1>
+                <p>Winter wellness monitoring and community support overview</p>
             </div>
-            <div class="profile">Caregiver</div>
+
+            <div class="profile">Community Support</div>
         </header>
 
-        <section class="welcome">
-            <h2>Welcome back!</h2>
-            <p>Monitor your loved ones and stay informed about their wellbeing.</p>
-        </section>
 
+<!-- Welcome Section -->
+<section class="welcome">
+    <h2>Welcome to WarmWatch</h2>
+
+    <p>
+        A community-supported platform that helps monitor the
+        winter wellbeing of elderly people through regular check-ins,
+        environmental awareness and timely alerts.
+    </p>
+
+    <p>
+        Family members, friends, neighbours and community volunteers
+        can work together to support elderly individuals.
+    </p>
+</section>
+
+
+        <!-- Dashboard Statistics -->
         <section class="stats">
 
             <div class="stat-card">
@@ -64,28 +84,173 @@
 
         </section>
 
-        <section class="section">
+
+        <!-- Registration Section -->
+        <section class="section registration-section" id="registration">
+
+            <div class="section-header">
+                <div>
+                    <h2>Register an Elderly Person</h2>
+                    <p>Add someone who may need community support.</p>
+                </div>
+            </div>
+
+            <form id="registrationForm">
+
+                <h3>Elderly Person Details</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="personName">Full Name *</label>
+                        <input type="text" id="personName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="personAge">Age *</label>
+                        <input type="number" id="personAge" min="60" max="120" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="personLocation">Location *</label>
+                        <input type="text" id="personLocation" placeholder="Coimbatore" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="personPhone">Contact Number</label>
+                        <input type="tel" id="personPhone">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="personLatitude">Latitude *</label>
+                        <input type="number" id="personLatitude" step="any" required>
+                    </div>
+
+                    
+<div class="form-group">
+    <label for="personLongitude">Longitude *</label>
+    <input type="number" id="personLongitude" step="any" required>
+</div>
+
+<div class="form-group">
+    <label for="personAddress">Detected Address</label>
+    <input
+        type="text"
+        id="personAddress"
+        placeholder="Address will appear here"
+        readonly
+    >
+</div>
+
+<button type="button" id="findAddressButton">
+    Find Address
+</button>
+
+</div>
+
+
+
+                <h3>Registration Details</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="registrantName">Your Name *</label>
+                        <input type="text" id="registrantName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registrantRole">Your Relationship *</label>
+
+                        <select id="registrantRole" required>
+                            <option value="">Select relationship</option>
+                            <option value="Family">Family Member</option>
+                            <option value="Friend">Friend</option>
+                            <option value="Neighbour">Neighbour</option>
+                            <option value="Volunteer">Community Volunteer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registrantPhone">Your Contact Number *</label>
+                        <input type="tel" id="registrantPhone" required>
+                    </div>
+
+                </div>
+
+
+                <div class="form-group consent-group">
+                    <label>
+                        <input type="checkbox" id="registrationConsent" required>
+                        I confirm that the elderly person has agreed to this registration.
+                    </label>
+                </div>
+
+
+                <button type="submit" id="registerButton">
+                    Register Person
+                </button>
+
+                <p id="registrationMessage"></p>
+
+            </form>
+
+        </section>
+
+
+        <!-- Registered People Section -->
+        <section class="section" id="people">
+
             <h2>Registered Elderly People</h2>
 
             <div id="peopleContainer" class="people-grid">
                 <!-- Profiles will be generated using JavaScript -->
             </div>
+
         </section>
 
-        <section class="section">
+
+        <!-- Recent Alerts Section -->
+        <section class="section" id="alerts">
+
             <h2>Recent Alerts</h2>
 
             <div id="alertsContainer" class="alerts-container">
                 <!-- Alerts will be generated using JavaScript -->
             </div>
+
         </section>
 
+
+<!-- Check-in History Section -->
+<section class="section" id="checkinHistory">
+
+    <div class="section-header">
+        <div>
+            <h2>Check-in History</h2>
+            <p>Review previous wellbeing check-ins and confirmations.</p>
+        </div>
+    </div>
+
+    <div id="checkinHistoryContainer">
+        <p>Loading check-in history...</p>
+    </div>
+
+</section>
+
+
+
+        <!-- Footer -->
         <footer>
             WarmWatch © 2026 | Context-Aware Winter Wellness
         </footer>
 
+
+
     </main>
 
+
     <script src="app.js"></script>
+
 </body>
 </html>

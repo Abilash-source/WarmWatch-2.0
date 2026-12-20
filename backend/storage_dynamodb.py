@@ -144,12 +144,113 @@ def add_person(person):
 # RECORD CHECK-IN
 # -----------------------------------------
 
+
 def record_checkin(
     person_id,
     status,
     analysis=None,
-    scheduled_slot=None
+    scheduled_slot=None,
+    checkin_method="Volunteer-assisted",
+    confirmed_by=""
 ):
+
+    valid_statuses = [
+        "completed",
+        "missed",
+        "pending",
+        "help"
+    ]
+
+    if status not in valid_statuses:
+        raise ValueError("Invalid check-in status")
+
+    if checkin_method not in [
+        "Self",
+        "Volunteer-assisted"
+    ]:
+        raise ValueError("Invalid check-in method")
+
+    data = load_data()
+
+    if not any(
+        person["person_id"] == person_id
+        for person in data["people"]
+    ):
+        raise ValueError("Person not found")
+
+    timestamp = datetime.now(
+        timezone.utc
+    ).isoformat()
+
+    record = {
+        "person_id": person_id,
+        "status": status,
+        "timestamp": timestamp,
+        "analysis": analysis,
+        "scheduled_slot": scheduled_slot,
+        "checkin_method": checkin_method,
+        "confirmed_by": confirmed_by
+    }
+
+    data["checkins"].append(record)
+
+    # ALERT MANAGEMENT
+    if analysis:
+
+        attention = analysis.get("attention", {})
+
+        priority = attention.get("priority")
+        reason = attention.get("reason")
+
+        if priority in ["High", "Critical", "Urgent"]:
+
+            existing = next(
+                (
+                    alert
+                    for alert in data["alerts"]
+                    if alert.get("person_id") == person_id
+                    and alert.get("status", "Active") in [
+                        "Active",
+                        "Acknowledged"
+                    ]
+                ),
+                None
+            )
+
+            if existing:
+
+                ranks = {
+                    "High": 1,
+                    "Urgent": 2,
+                    "Critical": 3
+                }
+
+                if ranks[priority] > ranks.get(
+                    existing.get("priority"), 0
+                ):
+                    existing["priority"] = priority
+                    existing["reason"] = reason
+                    existing["updated_at"] = timestamp
+
+            else:
+
+                data["alerts"].append({
+                    "alert_id": (
+                        f"ALERT-{len(data['alerts']) + 1:04d}"
+                    ),
+                    "person_id": person_id,
+                    "priority": priority,
+                    "reason": reason,
+                    "timestamp": timestamp,
+                    "status": "Active",
+                    "acknowledged_at": None,
+                    "resolved_at": None
+                })
+
+    save_data(data)
+
+    return record
+
 
     valid_statuses = [
         "completed",

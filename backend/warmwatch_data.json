@@ -119,6 +119,58 @@
                 }
             },
             "scheduled_slot": null
+        },
+        {
+            "person_id": "P001",
+            "status": "missed",
+            "timestamp": "2026-12-19T14:47:47.569740+00:00",
+            "analysis": {
+                "person_id": "P001",
+                "person_name": "Ravi Kumar",
+                "weather": {
+                    "temperature": 24.9,
+                    "humidity": 60,
+                    "weather": "Cloudy",
+                    "time": "2026-12-19T20:15"
+                },
+                "environmental_risk": {
+                    "score": 0,
+                    "level": "Normal",
+                    "reasons": []
+                },
+                "checkin_status": "missed",
+                "attention": {
+                    "priority": "High",
+                    "reason": "Scheduled check-in was missed"
+                }
+            },
+            "scheduled_slot": "2026-12-19 19:00"
+        },
+        {
+            "person_id": "P001",
+            "status": "missed",
+            "timestamp": "2026-12-20T02:35:14.778547+00:00",
+            "analysis": {
+                "person_id": "P001",
+                "person_name": "Ravi Kumar",
+                "weather": {
+                    "temperature": 22.5,
+                    "humidity": 78,
+                    "weather": "Cloudy",
+                    "time": "2026-12-20T08:00"
+                },
+                "environmental_risk": {
+                    "score": 0,
+                    "level": "Normal",
+                    "reasons": []
+                },
+                "checkin_status": "missed",
+                "attention": {
+                    "priority": "High",
+                    "reason": "Scheduled check-in was missed"
+                }
+            },
+            "scheduled_slot": "2026-12-20 08:00"
         }
     ],
     "alerts": [
@@ -141,6 +193,16 @@
             "status": "Resolved",
             "acknowledged_at": null,
             "resolved_at": "2026-12-19T09:58:08.162088+00:00"
+        },
+        {
+            "alert_id": "ALERT-0003",
+            "person_id": "P001",
+            "priority": "High",
+            "reason": "Scheduled check-in was missed",
+            "timestamp": "2026-12-19T14:47:47.569740+00:00",
+            "status": "Active",
+            "acknowledged_at": null,
+            "resolved_at": null
         }
     ]
 }
